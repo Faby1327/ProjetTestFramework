@@ -62,6 +62,7 @@
                     <th>Prénom</th>
                     <th>Nom</th>
                     <th>Date de naissance</th>
+                    <th>Détail</th>
                 </tr>
             </thead>
             <tbody>
@@ -72,6 +73,11 @@
                         <td><%= escapeHtml(patient.getPrenom()) %></td>
                         <td><%= escapeHtml(patient.getNom()) %></td>
                         <td><%= escapeHtml(patient.getDateNaissance().toString()) %></td>
+                        <td>
+                            <a href="<%= request.getContextPath() %>/patient?id=<%= patient.getId() %>">
+                                Voir le détail
+                            </a>
+                        </td>
                     </tr>
                 <% } %>
             </tbody>
