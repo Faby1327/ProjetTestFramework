@@ -59,4 +59,55 @@ public class PatientController {
         modelAndView.addObject("error", error);
         return modelAndView;
     }
+
+    @Url(value = "/patient/new", method = "GET")
+    public ModelAndView newPatientForm() {
+        return patientForm(null, null, null, null, null);
+    }
+
+    @Url(value = "/patient/create", method = "POST")
+    public ModelAndView createPatient(
+            String numeroDossier,
+            String prenom,
+            String nom,
+            String dateNaissance) throws SQLException {
+        try {
+            patientService.createPatient(
+                    numeroDossier,
+                    prenom,
+                    nom,
+                    dateNaissance
+            );
+        } catch (IllegalArgumentException e) {
+            return patientForm(
+                    numeroDossier,
+                    prenom,
+                    nom,
+                    dateNaissance,
+                    e.getMessage()
+            );
+        }
+
+        ModelAndView modelAndView = new ModelAndView();
+        modelAndView.setView("patients");
+        modelAndView.addObject("patients", patientService.getAllPatients());
+        modelAndView.addObject("success", "Patient ajouté avec succès.");
+        return modelAndView;
+    }
+
+    private ModelAndView patientForm(
+            String numeroDossier,
+            String prenom,
+            String nom,
+            String dateNaissance,
+            String error) {
+        ModelAndView modelAndView = new ModelAndView();
+        modelAndView.setView("patient-form");
+        modelAndView.addObject("numeroDossier", numeroDossier);
+        modelAndView.addObject("prenom", prenom);
+        modelAndView.addObject("nom", nom);
+        modelAndView.addObject("dateNaissance", dateNaissance);
+        modelAndView.addObject("error", error);
+        return modelAndView;
+    }
 }

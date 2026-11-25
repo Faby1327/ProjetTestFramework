@@ -46,10 +46,22 @@
         table { border-collapse: collapse; width: 100%; }
         th, td { border: 1px solid #ccc; padding: 0.65rem; text-align: left; }
         th { background: #f2f2f2; }
+        .button { background: #2457a7; border-radius: 4px; color: white; display: inline-block; padding: 0.55rem 1rem; text-decoration: none; }
     </style>
 </head>
 <body>
     <h1>Liste des patients</h1>
+
+    <% String success = (String) request.getAttribute("success"); %>
+    <% if (success != null) { %>
+        <p><%= escapeHtml(success) %></p>
+    <% } %>
+
+    <p>
+        <a class="button" href="<%= request.getContextPath() %>/patient/new">
+            Ajouter un patient
+        </a>
+    </p>
 
     <% if (patients == null || patients.isEmpty()) { %>
         <p>Aucun patient trouvé.</p>

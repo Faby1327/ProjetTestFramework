@@ -10,6 +10,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDate;
 
 public class PatientRepository {
 
@@ -22,6 +23,11 @@ public class PatientRepository {
 
     private static final String FIND_BY_ID_SQL =
             "SELECT " + PATIENT_COLUMNS + " FROM patients WHERE id = ?";
+
+    private static final String INSERT_SQL =
+            "INSERT INTO patients "
+                    + "(numero_dossier, prenom, nom, date_naissance) "
+                    + "VALUES (?, ?, ?, ?) RETURNING id";
 
     public List<Patient> findAll() throws SQLException {
         List<Patient> patients = new ArrayList<>();
@@ -52,6 +58,38 @@ public class PatientRepository {
                 }
 
                 return Optional.of(mapPatient(resultSet));
+            }
+        }
+    }
+
+    public Patient create(
+            String numeroDossier,
+            String prenom,
+            String nom,
+            LocalDate dateNaissance) throws SQLException {
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(INSERT_SQL)) {
+
+            statement.setString(1, numeroDossier);
+            statement.setString(2, prenom);
+            statement.setString(3, nom);
+            statement.setDate(4, java.sql.Date.valueOf(dateNaissance));
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) {
+                    throw new SQLException(
+                            "L'insertion du patient n'a retourné aucun identifiant."
+                    );
+                }
+
+                return new Patient(
+                        resultSet.getLong("id"),
+                        numeroDossier,
+                        prenom,
+                        nom,
+                        dateNaissance
+                );
             }
         }
     }
