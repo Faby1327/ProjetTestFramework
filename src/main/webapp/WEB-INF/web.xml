@@ -15,6 +15,10 @@
         <param-value>controller</param-value>
     </context-param>
 
+    <listener>
+        <listener-class>framework.ListenerFramework</listener-class>
+    </listener>
+
     <servlet>
         <servlet-name>FrontServlet</servlet-name>
         <servlet-class>framework.FrontServlet</servlet-class>

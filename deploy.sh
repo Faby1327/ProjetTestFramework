@@ -16,6 +16,7 @@ TOMCAT_WEBAPPS="/opt/tomcat/webapps"
 SERVLET_API_JAR="$LIB_DIR/servlet-api.jar"
 FRAMEWORK_JAR="$LIB_DIR/Framework.jar"
 GSON_JAR="$LIB_DIR/gson-2.10.1.jar"
+POSTGRESQL_JAR="$LIB_DIR/postgresql-42.7.14.jar"
 
 # ==========================
 # Nettoyage
@@ -32,7 +33,7 @@ find "$SRC_DIR" -name "*.java" > sources.txt
 
 javac \
 -parameters \
--cp "$SERVLET_API_JAR:$FRAMEWORK_JAR:$GSON_JAR" \
+-cp "$SERVLET_API_JAR:$FRAMEWORK_JAR:$GSON_JAR:$POSTGRESQL_JAR" \
 -d "$BUILD_DIR/WEB-INF/classes" \
 @sources.txt
 
@@ -49,6 +50,7 @@ cp -r "$WEB_DIR/"* "$BUILD_DIR/"
 cp "$FRAMEWORK_JAR" "$BUILD_DIR/WEB-INF/lib/"
 cp "$SERVLET_API_JAR" "$BUILD_DIR/WEB-INF/lib/"
 cp "$GSON_JAR" "$BUILD_DIR/WEB-INF/lib/"
+cp "$POSTGRESQL_JAR" "$BUILD_DIR/WEB-INF/lib/"
 
 # ==========================
 # Création du WAR
