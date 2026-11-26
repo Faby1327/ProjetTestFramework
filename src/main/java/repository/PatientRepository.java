@@ -29,6 +29,9 @@ public class PatientRepository {
                     + "(numero_dossier, prenom, nom, date_naissance) "
                     + "VALUES (?, ?, ?, ?) RETURNING id";
 
+    private static final String DELETE_BY_ID_SQL =
+            "DELETE FROM patients WHERE id = ?";
+
     public List<Patient> findAll() throws SQLException {
         List<Patient> patients = new ArrayList<>();
 
@@ -91,6 +94,16 @@ public class PatientRepository {
                         dateNaissance
                 );
             }
+        }
+    }
+
+    public boolean deleteById(long id) throws SQLException {
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(DELETE_BY_ID_SQL)) {
+
+            statement.setLong(1, id);
+            return statement.executeUpdate() == 1;
         }
     }
 

@@ -45,14 +45,15 @@
         body { font-family: sans-serif; margin: 2rem auto; max-width: 700px; padding: 0 1rem; }
         dt { font-weight: bold; margin-top: 1rem; }
         dd { margin: 0.25rem 0 0; }
+        .delete-button { background: #a00; border: 0; color: white; cursor: pointer; margin-top: 1rem; padding: 0.6rem 1rem; }
     </style>
 </head>
 <body>
     <h1>Détail du patient</h1>
 
-    <% if (patient == null) { %>
+    <% if (error != null && !error.isBlank()) { %>
         <p><%= escapeHtml(error) %></p>
-    <% } else { %>
+    <% } else if (patient != null) { %>
         <dl>
             <dt>Identifiant</dt>
             <dd><%= patient.getId() %></dd>
@@ -69,6 +70,15 @@
             <dt>Date de naissance</dt>
             <dd><%= escapeHtml(patient.getDateNaissance().toString()) %></dd>
         </dl>
+
+        <form action="<%= request.getContextPath() %>/patient/delete"
+              method="post"
+              onsubmit="return confirm('Supprimer définitivement ce patient ?');">
+            <input type="hidden" name="id" value="<%= patient.getId() %>">
+            <button class="delete-button" type="submit">Supprimer ce patient</button>
+        </form>
+    <% } else { %>
+        <p>Les informations du patient ne sont pas disponibles.</p>
     <% } %>
 
     <p><a href="<%= request.getContextPath() %>/patients">Retour à la liste</a></p>

@@ -62,6 +62,14 @@ public class PatientService {
         }
     }
 
+    public boolean deletePatient(long id) throws SQLException {
+        if (id <= 0) {
+            throw new IllegalArgumentException("Identifiant patient invalide.");
+        }
+
+        return patientRepository.deleteById(id);
+    }
+
     private String requiredValue(String value, String label, int maxLength) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(label + " est obligatoire.");

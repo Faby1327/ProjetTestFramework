@@ -60,6 +60,28 @@ public class PatientController {
         return modelAndView;
     }
 
+    @Url(value = "/patient/delete", method = "POST")
+    public ModelAndView deletePatient(String id) throws SQLException {
+        long patientId;
+        try {
+            patientId = Long.parseLong(id);
+        } catch (NumberFormatException | NullPointerException e) {
+            return patientError("Identifiant patient invalide.");
+        }
+
+        if (patientId <= 0) {
+            return patientError("Identifiant patient invalide.");
+        }
+
+        if (!patientService.deletePatient(patientId)) {
+            return patientError("Patient introuvable.");
+        }
+
+        ModelAndView modelAndView = listPatients();
+        modelAndView.addObject("success", "Patient supprimé avec succès.");
+        return modelAndView;
+    }
+
     @Url(value = "/patient/new", method = "GET")
     public ModelAndView newPatientForm() {
         return patientForm(null, null, null, null, null);
@@ -107,6 +129,14 @@ public class PatientController {
         modelAndView.addObject("prenom", prenom);
         modelAndView.addObject("nom", nom);
         modelAndView.addObject("dateNaissance", dateNaissance);
+        modelAndView.addObject("error", error);
+        return modelAndView;
+    }
+
+    private ModelAndView patientError(String error) {
+        ModelAndView modelAndView = new ModelAndView();
+        modelAndView.setView("patient");
+        modelAndView.addObject("patient", null);
         modelAndView.addObject("error", error);
         return modelAndView;
     }
