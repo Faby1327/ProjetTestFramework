@@ -60,6 +60,75 @@ public class PatientController {
         return modelAndView;
     }
 
+    @Url(value = "/patient/edit", method = "GET")
+    public ModelAndView editPatientForm(String id) throws SQLException {
+        long patientId;
+        try {
+            patientId = Long.parseLong(id);
+        } catch (NumberFormatException | NullPointerException e) {
+            return patientError("Identifiant patient invalide.");
+        }
+
+        Optional<Patient> patient = patientService.getPatientById(patientId);
+        if (patient.isEmpty()) {
+            return patientError("Patient introuvable.");
+        }
+
+        return patientEditForm(patient.get(), null);
+    }
+
+    @Url(value = "/patient/update", method = "POST")
+    public ModelAndView updatePatient(
+            String id,
+            String numeroDossier,
+            String prenom,
+            String nom,
+            String dateNaissance) throws SQLException {
+        long patientId;
+        try {
+            patientId = Long.parseLong(id);
+        } catch (NumberFormatException | NullPointerException e) {
+            return patientError("Identifiant patient invalide.");
+        }
+
+        Optional<Patient> existingPatient =
+                patientService.getPatientById(patientId);
+        if (existingPatient.isEmpty()) {
+            return patientError("Patient introuvable.");
+        }
+
+        try {
+            boolean updated = patientService.updatePatient(
+                    patientId,
+                    numeroDossier,
+                    prenom,
+                    nom,
+                    dateNaissance
+            );
+            if (!updated) {
+                return patientError("Patient introuvable.");
+            }
+        } catch (IllegalArgumentException e) {
+            Patient submittedPatient = new Patient(
+                    patientId,
+                    numeroDossier,
+                    prenom,
+                    nom,
+                    parseDateOrExisting(dateNaissance, existingPatient.get())
+            );
+            return patientEditForm(submittedPatient, e.getMessage());
+        }
+
+        ModelAndView modelAndView = new ModelAndView();
+        modelAndView.setView("patient");
+        modelAndView.addObject(
+                "patient",
+                patientService.getPatientById(patientId).orElse(null)
+        );
+        modelAndView.addObject("success", "Patient modifié avec succès.");
+        return modelAndView;
+    }
+
     @Url(value = "/patient/delete", method = "POST")
     public ModelAndView deletePatient(String id) throws SQLException {
         long patientId;
@@ -139,5 +208,23 @@ public class PatientController {
         modelAndView.addObject("patient", null);
         modelAndView.addObject("error", error);
         return modelAndView;
+    }
+
+    private ModelAndView patientEditForm(Patient patient, String error) {
+        ModelAndView modelAndView = new ModelAndView();
+        modelAndView.setView("patient-edit");
+        modelAndView.addObject("patient", patient);
+        modelAndView.addObject("error", error);
+        return modelAndView;
+    }
+
+    private java.time.LocalDate parseDateOrExisting(
+            String dateNaissance,
+            Patient existingPatient) {
+        try {
+            return java.time.LocalDate.parse(dateNaissance);
+        } catch (RuntimeException e) {
+            return existingPatient.getDateNaissance();
+        }
     }
 }

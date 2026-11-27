@@ -32,6 +32,10 @@ public class PatientRepository {
     private static final String DELETE_BY_ID_SQL =
             "DELETE FROM patients WHERE id = ?";
 
+    private static final String UPDATE_BY_ID_SQL =
+            "UPDATE patients SET numero_dossier = ?, prenom = ?, nom = ?, "
+                    + "date_naissance = ? WHERE id = ?";
+
     public List<Patient> findAll() throws SQLException {
         List<Patient> patients = new ArrayList<>();
 
@@ -103,6 +107,26 @@ public class PatientRepository {
                      connection.prepareStatement(DELETE_BY_ID_SQL)) {
 
             statement.setLong(1, id);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    public boolean update(
+            long id,
+            String numeroDossier,
+            String prenom,
+            String nom,
+            LocalDate dateNaissance) throws SQLException {
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(UPDATE_BY_ID_SQL)) {
+
+            statement.setString(1, numeroDossier);
+            statement.setString(2, prenom);
+            statement.setString(3, nom);
+            statement.setDate(4, java.sql.Date.valueOf(dateNaissance));
+            statement.setLong(5, id);
+
             return statement.executeUpdate() == 1;
         }
     }

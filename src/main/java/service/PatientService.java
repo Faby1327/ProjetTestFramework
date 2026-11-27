@@ -70,6 +70,49 @@ public class PatientService {
         return patientRepository.deleteById(id);
     }
 
+    public boolean updatePatient(
+            long id,
+            String numeroDossier,
+            String prenom,
+            String nom,
+            String dateNaissance) throws SQLException {
+        if (id <= 0) {
+            throw new IllegalArgumentException("Identifiant patient invalide.");
+        }
+
+        String cleanedNumeroDossier =
+                requiredValue(numeroDossier, "Le numéro de dossier", 30);
+        String cleanedPrenom = requiredValue(prenom, "Le prénom", 100);
+        String cleanedNom = requiredValue(nom, "Le nom", 100);
+        String cleanedDate = requiredValue(dateNaissance, "La date de naissance", 10);
+
+        LocalDate parsedDate;
+        try {
+            parsedDate = LocalDate.parse(cleanedDate);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException(
+                    "La date de naissance doit être au format AAAA-MM-JJ."
+            );
+        }
+
+        try {
+            return patientRepository.update(
+                    id,
+                    cleanedNumeroDossier,
+                    cleanedPrenom,
+                    cleanedNom,
+                    parsedDate
+            );
+        } catch (SQLException e) {
+            if ("23505".equals(e.getSQLState())) {
+                throw new IllegalArgumentException(
+                        "Ce numéro de dossier existe déjà."
+                );
+            }
+            throw e;
+        }
+    }
+
     private String requiredValue(String value, String label, int maxLength) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(label + " est obligatoire.");
