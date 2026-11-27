@@ -1,13 +1,19 @@
 package controller;
 
 import framework.Controller;
+import framework.Json;
 import framework.ModelAndView;
 import framework.Url;
 import model.Patient;
 import repository.PatientRepository;
 import service.PatientService;
+import com.google.gson.Gson;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Controller
@@ -28,6 +34,24 @@ public class PatientController {
                 patientService.getAllPatients()
         );
         return modelAndView;
+    }
+
+    @Json
+    @Url(value = "/api/patients", method = "GET")
+    public String getAllPatientsJson() throws SQLException {
+        List<Map<String, Object>> patientsJson = new ArrayList<>();
+
+        for (Patient patient : patientService.getAllPatients()) {
+            Map<String, Object> patientJson = new LinkedHashMap<>();
+            patientJson.put("id", patient.getId());
+            patientJson.put("numeroDossier", patient.getNumeroDossier());
+            patientJson.put("prenom", patient.getPrenom());
+            patientJson.put("nom", patient.getNom());
+            patientJson.put("dateNaissance", patient.getDateNaissance().toString());
+            patientsJson.add(patientJson);
+        }
+
+        return new Gson().toJson(patientsJson);
     }
 
     @Url(value = "/patient", method = "GET")
